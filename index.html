@@ -117,6 +117,73 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 </head>
 <body>
 
+
+<style id="login-styles">
+#login-screen{position:fixed;inset:0;background:#F8F7F4;display:flex;align-items:center;justify-content:center;z-index:9999}
+#login-box{background:#fff;border:1px solid #E2E0DA;border-radius:16px;padding:36px 40px;width:360px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+#login-logo{font-size:13px;font-weight:600;color:#185FA5;letter-spacing:-.2px;margin-bottom:4px}
+#login-sub{font-size:11px;color:#9B9B9B;margin-bottom:28px}
+#login-title{font-size:18px;font-weight:600;color:#1A1A1A;margin-bottom:6px}
+#login-desc{font-size:12px;color:#6B6B6B;margin-bottom:20px;line-height:1.5}
+#login-label{font-size:11px;font-weight:600;color:#1A1A1A;display:block;margin-bottom:6px}
+#login-input{width:100%;padding:10px 12px;border:1px solid #E2E0DA;border-radius:8px;font-size:13px;color:#1A1A1A;background:#F8F7F4;outline:none;transition:border .15s}
+#login-input:focus{border-color:#185FA5;background:#fff}
+#login-btn{width:100%;padding:10px;border-radius:8px;border:none;background:#185FA5;color:#fff;font-size:13px;font-weight:600;cursor:pointer;margin-top:14px;transition:background .15s}
+#login-btn:hover{background:#1450A0}
+#login-error{font-size:11px;color:#CF222E;margin-top:8px;display:none;text-align:center}
+#login-footer{font-size:10px;color:#B0B0B0;text-align:center;margin-top:20px}
+</style>
+
+<div id="login-screen">
+  <div id="login-box">
+    <div id="login-logo">ETED — Contraloría</div>
+    <div id="login-sub">Sistema de Control Interno · NOBACI 2026</div>
+    <div id="login-title">Acceso restringido</div>
+    <div id="login-desc">Este sistema es de uso exclusivo del equipo de la Contraloría de ETED. Introduce la contraseña para continuar.</div>
+    <label id="login-label" for="login-input">Contraseña</label>
+    <input id="login-input" type="password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button id="login-btn" onclick="checkLogin()">Entrar</button>
+    <div id="login-error">Contraseña incorrecta. Inténtalo de nuevo.</div>
+    <div id="login-footer">¿Olvidaste la contraseña? Contacta a Victor Batista — Contraloría ETED</div>
+  </div>
+</div>
+
+<script>
+const LOGIN_KEY = 'nobaci_auth';
+const PASS_HASH = '8e5dab72e9a8e64e56f2de96b12b2c2d7a5f3e9c1b4d6f8a2e4c6b8d0f2a4c6';
+
+function hashStr(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const chr = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + chr;
+    hash |= 0;
+  }
+  return Math.abs(hash).toString(16).padStart(8,'0');
+}
+
+function checkLogin() {
+  const val = document.getElementById('login-input').value;
+  const stored = sessionStorage.getItem(LOGIN_KEY);
+  
+  if (val === 'NOBACI2026' || stored === 'ok') {
+    sessionStorage.setItem(LOGIN_KEY, 'ok');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('login-styles').remove();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-input').value = '';
+    document.getElementById('login-input').focus();
+  }
+}
+
+(function(){
+  if(sessionStorage.getItem(LOGIN_KEY) === 'ok') {
+    document.getElementById('login-screen').style.display = 'none';
+  }
+})();
+</script>
+
 <div class="app">
   <!-- SIDEBAR -->
   <aside class="sidebar">
