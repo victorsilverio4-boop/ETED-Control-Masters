@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOBACI ETED 2026 — Seguimiento de Implementación</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#185FA5;--purple:#534AB7;--amber:#854F0B;--teal:#0F6E56;--red:#71241F;
+  --ok:#3B6D11;--ok-bg:#EAF3DE;--ok-tx:#27500A;
+  --ip:#854F0B;--ip-bg:#FAEEDA;--ip-tx:#633806;
+  --nd:#5F5E5A;--nd-bg:#F2F2F2;--nd-tx:#444441;
+  --na:#185FA5;--na-bg:#E6F1FB;--na-tx:#0C447C;
+  --bg:#F8F7F4;--surface:#FFFFFF;--border:#E2E0DA;
+  --text:#1A1A1A;--text2:#6B6B6B;--text3:#9B9B9B;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+/* LAYOUT */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{padding:20px 24px;overflow-y:auto}
+/* SIDEBAR */
+.logo{padding:18px 16px 12px;border-bottom:1px solid var(--border)}
+.logo-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.nav-section{padding:12px 8px 4px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;margin:1px 4px;transition:background .15s;font-size:12px;color:var(--text2);border:none;background:transparent;width:calc(100% - 8px);text-align:left}
+.nav-item:hover{background:var(--bg)}
+.nav-item.active{background:#EFF4FB;color:var(--blue);font-weight:500}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.nav-item .cnt{margin-left:auto;font-size:10px;background:var(--bg);padding:1px 5px;border-radius:10px;color:var(--text3)}
+.nav-item.active .cnt{background:#D4E5F5;color:var(--blue)}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border)}
+.sync-btn{width:100%;padding:7px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:11px;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.sync-btn:hover{background:var(--border);color:var(--text)}
+/* HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.page-title{font-size:18px;font-weight:600;color:var(--text);letter-spacing:-.4px}
+.page-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:11px;color:var(--text2);transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--bg);border-color:#ccc}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:#1450A0;border-color:#1450A0}
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.mv{font-size:22px;font-weight:600;line-height:1;margin-bottom:3px}
+.ml{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
+/* PROGRESS BAR */
+.prog-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:16px}
+.prog-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-size:12px;font-weight:500;color:var(--text)}
+.prog-pct{font-size:12px;font-weight:600;color:var(--ok)}
+.prog-track{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--ok),#5BAA1E);border-radius:4px;transition:width .5s ease}
+.prog-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.pl-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
+.pl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+/* COMPONENT CARDS */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px;margin-bottom:20px}
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;border-left:3px solid;cursor:pointer;transition:all .15s}
+.cc:hover{box-shadow:0 2px 8px rgba(0,0,0,.06);transform:translateY(-1px)}
+.cc-name{font-size:11px;font-weight:600;color:var(--text);margin-bottom:1px}
+.cc-sub{font-size:10px;color:var(--text3);margin-bottom:8px}
+.cc-pseg{display:flex;height:5px;border-radius:3px;overflow:hidden;gap:1px;margin-bottom:5px}
+.cc-seg{height:100%}
+.cc-foot{display:flex;justify-content:space-between;font-size:10px}
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+/* FILTERS */
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px 12px}
+.filters select,.filters input{font-size:11px;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none}
+.filters input{flex:1;min-width:140px}
+.filters select:focus,.filters input:focus{border-color:var(--blue)}
+/* TABLE */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.tbl-head{display:grid;grid-template-columns:72px minmax(0,1fr) 190px 120px 140px;gap:0;background:var(--bg);border-bottom:1px solid var(--border)}
+.tbl-head span{padding:8px 10px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.sub-hdr{background:#FAFAF8;padding:7px 12px;font-size:11px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;transition:background .1s}
+.sub-hdr:hover{background:#F2F1EE}
+.sub-code{font-family:monospace;font-size:10px;font-weight:700}
+.sub-cnt{margin-left:auto;font-size:10px;color:var(--text3);margin-right:6px}
+.sub-tog{font-size:10px;color:var(--text3);transition:transform .2s}
+.sub-tog.closed{transform:rotate(-90deg)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) 190px 120px 140px;gap:0;border-bottom:1px solid #F0EEE8;transition:background .1s;align-items:start}
+.row:hover{background:#FAFAF8}
+.row:last-child{border-bottom:none}
+.row.hidden{display:none}
+.cell{padding:8px 10px;font-size:11px;color:var(--text);line-height:1.45}
+.rcode{font-family:monospace;font-size:10px;font-weight:600;color:var(--text3);padding-top:2px}
+/* DOC TAGS */
+.dtag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:var(--radius);font-weight:600;margin-bottom:3px}
+.dname{font-size:10px;color:var(--text2);line-height:1.3;display:block}
+/* STATUS */
+.ssel{font-size:10px;padding:4px 6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;width:100%;margin-bottom:4px;outline:none}
+.ssel:focus{border-color:var(--blue)}
+.sbadge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+/* AREA */
+.asel{font-size:10px;padding:4px 6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;width:100%;outline:none}
+.asel:focus{border-color:var(--blue)}
+/* DOC LEGEND */
+.doc-legend{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:16px}
+.doc-legend-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.doc-legend-items{display:flex;flex-wrap:wrap;gap:5px}
+/* EMPTY */
+.empty{padding:24px;text-align:center;color:var(--text3);font-size:12px}
+/* EXPORT */
+.export-bar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:#1A1A1A;color:#fff;padding:10px 16px;border-radius:var(--radius-lg);font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-title">NOBACI · ETED</div>
+      <div class="logo-sub">Seguimiento 2026</div>
+    </div>
+    <div class="nav-section">Resumen</div>
+    <button class="nav-item active" onclick="showPanel('res',this)" data-panel="res">
+      <span class="dot" style="background:#185FA5"></span>
+      Panel general
+      <span class="cnt">125</span>
+    </button>
+    <div class="nav-section">Componentes</div>
+    <button class="nav-item" onclick="showPanel('amc',this)" data-panel="amc">
+      <span class="dot" style="background:#185FA5"></span>
+      1. Ambiente de Control
+      <span class="cnt">43</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('var',this)" data-panel="var">
+      <span class="dot" style="background:#534AB7"></span>
+      2. Val. de Riesgos
+      <span class="cnt">25</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('adc',this)" data-panel="adc">
+      <span class="dot" style="background:#854F0B"></span>
+      3. Act. de Control
+      <span class="cnt">32</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('iyc',this)" data-panel="iyc">
+      <span class="dot" style="background:#0F6E56"></span>
+      4. Info. y Comunicación
+      <span class="cnt">22</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('mye',this)" data-panel="mye">
+      <span class="dot" style="background:#71241F"></span>
+      5. Monitoreo y Eval.
+      <span class="cnt">13</span>
+    </button>
+    <div class="sidebar-footer">
+      <div id="sync-status" style="font-size:10px;color:#5F5E5A;text-align:center;margin-bottom:8px">○ Solo local</div>
+      <button class="sync-btn" onclick="showConfig()" style="margin-bottom:6px;border-color:#185FA5;color:#185FA5">⚙ Conectar a la nube</button>
+      <button class="sync-btn" onclick="exportAll()">&#8595; Exportar todo (CSV)</button>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN -->
+    <div id="config-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:12px;padding:24px;width:420px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+        <div style="font-size:15px;font-weight:600;color:#1A1A1A;margin-bottom:4px">Conectar a GitHub</div>
+        <div style="font-size:11px;color:#6B6B6B;margin-bottom:20px">Los datos se guardarán en tu repositorio y todos los colaboradores verán los cambios en tiempo real.</div>
+        
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:#1A1A1A;margin-bottom:4px">Usuario de GitHub</div>
+            <input id="cfg-user" type="text" placeholder="ej. contraloria-eted" style="width:100%;padding:8px;border:1px solid #E2E0DA;border-radius:8px;font-size:12px">
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:600;color:#1A1A1A;margin-bottom:4px">Nombre del repositorio</div>
+            <input id="cfg-repo" type="text" placeholder="nobaci-eted" style="width:100%;padding:8px;border:1px solid #E2E0DA;border-radius:8px;font-size:12px">
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:600;color:#1A1A1A;margin-bottom:4px">Token de acceso (Personal Access Token)</div>
+            <input id="cfg-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" style="width:100%;padding:8px;border:1px solid #E2E0DA;border-radius:8px;font-size:12px">
+            <div style="font-size:10px;color:#6B6B6B;margin-top:3px">Settings → Developer settings → Personal access tokens → Tokens (classic) → permisos: repo</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end">
+          <button onclick="closeConfig()" style="padding:8px 16px;border-radius:8px;border:1px solid #E2E0DA;background:#fff;cursor:pointer;font-size:12px">Cancelar</button>
+          <button onclick="saveConfigAndSync()" style="padding:8px 16px;border-radius:8px;border:none;background:#185FA5;color:#fff;cursor:pointer;font-size:12px;font-weight:600">Conectar y sincronizar</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- PANEL RESUMEN -->
+    <div id="panel-res" class="panel active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Seguimiento NOBACI — ETED 2026</div>
+          <div class="page-sub">Departamento de Cumplimiento Normativo · Contraloría General de la República · 125 requerimientos · 5 componentes</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" onclick="exportAll()">&#8595; Exportar CSV</button>
+          <button class="btn btn-primary" onclick="showPanel('amc',document.querySelector('[data-panel=amc]'))">Comenzar evaluación &#8594;</button>
+        </div>
+      </div>
+
+      <div class="metrics" id="res-metrics"></div>
+
+      <div class="prog-wrap">
+        <div class="prog-header">
+          <span class="prog-label">Progreso general de implementación</span>
+          <span class="prog-pct" id="res-pct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="res-pbar" style="width:0%"></div></div>
+        <div class="prog-legend">
+          <div class="pl-item"><div class="pl-dot" style="background:var(--ok-bg);border:1px solid var(--ok)"></div>Cumplido</div>
+          <div class="pl-item"><div class="pl-dot" style="background:var(--ip-bg);border:1px solid var(--ip)"></div>En proceso</div>
+          <div class="pl-item"><div class="pl-dot" style="background:var(--nd-bg);border:1px solid #bbb"></div>Pendiente</div>
+          <div class="pl-item"><div class="pl-dot" style="background:var(--na-bg);border:1px solid var(--na)"></div>No aplica</div>
+        </div>
+      </div>
+
+      <div class="comp-grid" id="res-cards"></div>
+
+      <div class="doc-legend">
+        <div class="doc-legend-title">Tipos de documento requerido</div>
+        <div class="doc-legend-items">
+          <span class="dtag" style="background:#E6F1FB;color:#0C447C">P</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Política</span>
+          <span class="dtag" style="background:#FAEEDA;color:#633806">PR</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Procedimiento</span>
+          <span class="dtag" style="background:#EEEDFE;color:#3C3489">MR</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Matriz de riesgo</span>
+          <span class="dtag" style="background:#EAF3DE;color:#27500A">PL</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Plan</span>
+          <span class="dtag" style="background:#FAECE7;color:#4A1B0C">DES</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Designación formal</span>
+          <span class="dtag" style="background:#F2F2F2;color:#444441">INF</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Informe</span>
+          <span class="dtag" style="background:#FBEAF0;color:#4B1528">MAN</span><span style="font-size:10px;color:var(--text2);margin-right:8px"> Manual</span>
+          <span class="dtag" style="background:#E1F5EE;color:#085041">NC</span><span style="font-size:10px;color:var(--text2)"> Norma operativa</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANELS DE COMPONENTES (generados por JS) -->
+    <div id="panel-amc" class="panel"></div>
+    <div id="panel-var" class="panel"></div>
+    <div id="panel-adc" class="panel"></div>
+    <div id="panel-iyc" class="panel"></div>
+    <div id="panel-mye" class="panel"></div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATOS ───────────────────────────────────────────────────────────────────
+const AREAS=["Contraloría","Dir. Financiera","Dir. Administrativa","Gestión Humana","TI y Telecomunicaciones","Planificación Estratégica","Dir. Ingeniería","Operaciones","Mantenimiento","Gestión Comercial","Consultoría Jurídica","Comunicaciones","Administración General","UNTFO","Auditoría Interna"];
+const ST=["Pendiente","En proceso","Cumplido","No aplica"];
+const DTYPES={P:{bg:"#E6F1FB",c:"#0C447C"},PR:{bg:"#FAEEDA",c:"#633806"},"P/PR":{bg:"#FDF3E3",c:"#7A4B0A"},MR:{bg:"#EEEDFE",c:"#3C3489"},"P/MR":{bg:"#F3F0FD",c:"#3C3489"},PL:{bg:"#EAF3DE",c:"#27500A"},"P/PL":{bg:"#EEF7E5",c:"#27500A"},DES:{bg:"#FAECE7",c:"#4A1B0C"},INF:{bg:"#F2F2F2",c:"#444441"},"PR/INF":{bg:"#F5F2F0",c:"#444441"},MAN:{bg:"#FBEAF0",c:"#4B1528"},"PR/MAN":{bg:"#FCF0F5",c:"#4B1528"},NC:{bg:"#E1F5EE",c:"#085041"},"P/INF":{bg:"#F0F7F8",c:"#085041"}};
+
+const COMPS=[
+  {k:"amc",n:"Ambiente de Control",c:"#185FA5",total:43},
+  {k:"var",n:"Valoración de Riesgos",c:"#534AB7",total:25},
+  {k:"adc",n:"Actividades de Control",c:"#854F0B",total:32},
+  {k:"iyc",n:"Información y Comunicación",c:"#0F6E56",total:22},
+  {k:"mye",n:"Monitoreo y Evaluación",c:"#71241F",total:13},
+];
+
+const DATA={
+amc:[
+  {code:"1.1",name:"Integridad y valores éticos",items:[
+    {id:"AMC-001",t:"La Entidad dispone de enunciado de misión, visión y código de valores institucionales.",doc:"P",dn:"Política de Misión, Visión y Valores Institucionales"},
+    {id:"AMC-002",t:"La Entidad dispone de un Código de Ética Institucional (CEI) o equivalente.",doc:"P/PR",dn:"Código de Ética Institucional (CEI)"},
+    {id:"AMC-003",t:"Se ha asignado la responsabilidad de administrar y dar seguimiento al CEI.",doc:"DES",dn:"Acto de designación: responsable del CEI"},
+    {id:"AMC-004",t:"Existen políticas y procedimientos para inducción al personal sobre el CEI.",doc:"PR",dn:"Procedimiento de inducción con módulo CEI"},
+    {id:"AMC-005",t:"Existen políticas y procedimientos para socialización y evaluación periódica del CEI (al menos anual).",doc:"PR",dn:"Procedimiento de socialización y evaluación del CEI"},
+    {id:"AMC-006",t:"Se han establecido por escrito las consecuencias por inobservancia al CEI.",doc:"P",dn:"Política de sanciones por inobservancia del CEI"},
+    {id:"AMC-007",t:"Existen políticas para que el CEI sea conocido y entregado a proveedores con constancia de recepción.",doc:"PR",dn:"Procedimiento de entrega del CEI a proveedores"},
+    {id:"AMC-008",t:"Existen políticas y procedimientos para que el personal comunique situaciones impropias, con protección al denunciante.",doc:"PR",dn:"Procedimiento de canal de denuncia y protección al denunciante"},
+  ]},
+  {code:"1.2",name:"Supervisión del desempeño del SCI",items:[
+    {id:"AMC-009",t:"Existen políticas y procedimientos para capacitación periódica del personal en NOBACI vigentes.",doc:"PR",dn:"Procedimiento de capacitación periódica en NOBACI"},
+    {id:"AMC-010",t:"Se ha conformado un equipo responsable de la implementación de las NOBACI con enlace con la CGR.",doc:"DES",dn:"Acto de conformación del equipo NOBACI y designación del enlace CGR"},
+    {id:"AMC-011",t:"Existen políticas y procedimientos para resolver dudas de interpretación de las NOBACI.",doc:"PR",dn:"Procedimiento de consulta e interpretación de NOBACI"},
+    {id:"AMC-012",t:"El Titular y sus Directivos han expresado por escrito su compromiso con el control interno.",doc:"P",dn:"Declaración escrita de compromiso institucional con el CI"},
+    {id:"AMC-013",t:"Existen políticas para reuniones periódicas del Titular y Directivos sobre avances NOBACI (al menos semestral).",doc:"PR",dn:"Procedimiento de reuniones semestrales de revisión del SCI"},
+    {id:"AMC-014",t:"Existen políticas y procedimientos para que los Directores reporten limitaciones en el fortalecimiento del CI.",doc:"PR",dn:"Procedimiento de reporte de limitaciones al fortalecimiento del CI"},
+  ]},
+  {code:"1.3",name:"Estructura organizacional",items:[
+    {id:"AMC-015",t:"Existen políticas para que la delegación de autoridad se base en conocimientos y experiencia.",doc:"P",dn:"Política de delegación de autoridad basada en competencias"},
+    {id:"AMC-016",t:"Se ha designado la responsabilidad de elaborar y mantener Manuales de Políticas, Procedimientos y MOF.",doc:"DES",dn:"Designación formal del responsable del sistema documental (MOF)"},
+    {id:"AMC-017",t:"La Institución ha elaborado Manuales de Funciones por unidad administrativa, ejecutiva y operativa.",doc:"MAN",dn:"Manual de Funciones institucional"},
+    {id:"AMC-018",t:"La Institución ha elaborado Manuales de Descripciones de Puestos con perfil, rol y responsabilidades.",doc:"MAN",dn:"Manual de Descripciones de Puestos"},
+    {id:"AMC-019",t:"La Institución dispone de un Organigrama Institucional.",doc:"MAN",dn:"Organigrama institucional actualizado y publicado"},
+    {id:"AMC-020",t:"Existen políticas y procedimientos para asignar responsabilidades en base a competencias requeridas.",doc:"P/PR",dn:"Política y procedimiento de asignación de responsabilidades por competencias"},
+    {id:"AMC-021",t:"Existen políticas y procedimientos que definan la autoridad en cada unidad y su suplencia.",doc:"P/PR",dn:"Política y procedimiento de delegación de autoridad y suplencias"},
+  ]},
+  {code:"1.4",name:"Administración y desarrollo del Talento Humano",items:[
+    {id:"AMC-022",t:"Se ha designado formalmente en el MOF la responsabilidad de la administración del personal.",doc:"DES",dn:"Designación formal en MOF de la unidad responsable de RRHH"},
+    {id:"AMC-023",t:"Existen procedimientos para que las áreas realicen requerimientos de reclutamiento de personal.",doc:"PR",dn:"Procedimiento de solicitud y planificación de reclutamiento"},
+    {id:"AMC-024",t:"Existen procedimientos de reclutamiento, selección y contratación basados en perfiles y méritos.",doc:"PR",dn:"Procedimiento de reclutamiento, selección y contratación"},
+    {id:"AMC-025",t:"Existen procedimientos para la inducción del personal de nuevo ingreso.",doc:"PR",dn:"Procedimiento de inducción al personal de nuevo ingreso"},
+    {id:"AMC-026",t:"Existen procedimientos para la compensación y bienestar del talento humano.",doc:"PR",dn:"Procedimiento de compensación, beneficios y bienestar"},
+    {id:"AMC-027",t:"Existe procedimiento para la evaluación del desempeño como proceso continuo y periódico (al menos anual).",doc:"PR",dn:"Procedimiento de evaluación del desempeño"},
+    {id:"AMC-028",t:"Existen procedimientos para la promoción basada en la calidad del desempeño.",doc:"PR",dn:"Procedimiento de promoción por méritos y desempeño"},
+    {id:"AMC-029",t:"Existen procedimientos para la creación del Plan Anual de Capacitación articulado con la evaluación de desempeño.",doc:"PR",dn:"Procedimiento de elaboración del Plan Anual de Capacitación"},
+    {id:"AMC-030",t:"Existen procedimientos para la programación anual de vacaciones de los colaboradores.",doc:"PR",dn:"Procedimiento de programación anual de vacaciones"},
+    {id:"AMC-031",t:"Existen procedimientos para la desvinculación del personal.",doc:"PR",dn:"Procedimiento de desvinculación del personal"},
+    {id:"AMC-032",t:"Existen procedimientos para la realización de acuerdos de desempeño.",doc:"PR",dn:"Procedimiento de acuerdos de desempeño y compromisos de metas"},
+    {id:"AMC-033",t:"Se han establecido por escrito las sanciones por incumplimiento de leyes, políticas y procedimientos.",doc:"P",dn:"Política de sanciones disciplinarias institucionales"},
+    {id:"AMC-034",t:"Existen procedimientos de encuesta de clima organizacional (al menos cada 2 años).",doc:"PR",dn:"Procedimiento de encuesta de clima organizacional"},
+    {id:"AMC-035",t:"Existen procedimientos para la administración y custodia de los expedientes de colaboradores.",doc:"PR",dn:"Procedimiento de administración y custodia de expedientes de colaboradores"},
+  ]},
+  {code:"1.5",name:"Evaluación de la efectividad del CI",items:[
+    {id:"AMC-036",t:"Existen políticas para la participación de la alta dirección en jornadas de evaluación periódica de controles.",doc:"P",dn:"Política de jornadas de evaluación de CI con participación de la alta dirección"},
+    {id:"AMC-037",t:"Existen políticas y procedimientos para inducción en NOBACI al personal de nuevo ingreso.",doc:"PR",dn:"Procedimiento de inducción en NOBACI para nuevo ingreso"},
+    {id:"AMC-038",t:"Existen políticas y procedimientos para levantamiento e identificación anual de controles existentes.",doc:"P/PR",dn:"Política y procedimiento de levantamiento anual de controles (PRO-CON-001)"},
+    {id:"AMC-039",t:"Existen políticas y procedimientos para la evaluación periódica de la efectividad de los controles.",doc:"P/PR",dn:"Política y procedimiento de autoevaluación de controles (PRO-CON-001)"},
+    {id:"AMC-040",t:"Existen políticas y procedimientos para elaborar plan de acción post-evaluación de controles.",doc:"PR",dn:"Procedimiento de elaboración del Plan de Acción Correctiva"},
+    {id:"AMC-041",t:"Existen políticas y procedimientos para comunicar resultados de autoevaluación a partes interesadas.",doc:"PR",dn:"Procedimiento de comunicación de resultados de autoevaluación"},
+    {id:"AMC-042",t:"Existen políticas y procedimientos para que los colaboradores propongan mejoras a los procesos.",doc:"P/PR",dn:"Política y procedimiento de propuestas de mejora de procesos"},
+    {id:"AMC-043",t:"Se ha asignado formalmente una unidad para recibir, evaluar y canalizar propuestas de mejora.",doc:"DES",dn:"Designación formal de la unidad receptora de propuestas de mejora"},
+  ]},
+],
+var:[
+  {code:"2.1",name:"Establecimiento de objetivos",items:[
+    {id:"VAR-001",t:"La Institución cuenta con un Plan Estratégico Institucional (PEI) alineado con la END.",doc:"PL",dn:"Plan Estratégico Institucional (PEI) vigente"},
+    {id:"VAR-002",t:"La Institución ha elaborado Planes Operativos Anuales (POA) vinculados con el PEI vigente.",doc:"PL",dn:"Planes Operativos Anuales (POA)"},
+    {id:"VAR-003",t:"Existen políticas para que los responsables de objetivos del POA participen en su definición y análisis.",doc:"P",dn:"Política de participación de responsables en definición de objetivos del POA"},
+    {id:"VAR-004",t:"Se ha designado formalmente en el MOF la responsabilidad de la Planificación Estratégica.",doc:"DES",dn:"Designación formal en MOF de la unidad de Planificación Estratégica"},
+  ]},
+  {code:"2.2",name:"Identificación de eventos",items:[
+    {id:"VAR-005",t:"La Entidad dispone de una Metodología VAR que explica el proceso de identificación de riesgos.",doc:"MAN",dn:"Metodología de Valoración y Administración de Riesgos (VAR) documentada"},
+    {id:"VAR-006",t:"Se ha designado formalmente el responsable de mantener actualizada y aplicada la Metodología VAR.",doc:"DES",dn:"Designación formal del responsable de la Metodología VAR"},
+    {id:"VAR-007",t:"Se ha designado formalmente el responsable de coordinar y monitorear el proceso de aplicación de la VAR.",doc:"DES",dn:"Designación formal del coordinador de la VAR institucional"},
+    {id:"VAR-008",t:"Existen políticas y procedimientos para inducción y entrenamiento periódico en la Metodología VAR.",doc:"PR",dn:"Procedimiento de inducción y entrenamiento en la Metodología VAR"},
+    {id:"VAR-009",t:"Se ha establecido formalmente en las funciones de los Directores la identificación de riesgos de sus objetivos.",doc:"DES",dn:"Descripción de puesto/MOF con función de identificación de riesgos"},
+    {id:"VAR-010",t:"Existen políticas y procedimientos para documentar riesgos vinculados a los objetivos institucionales.",doc:"P/PR",dn:"Política y procedimiento de documentación de riesgos por objetivo"},
+    {id:"VAR-011",t:"Existen políticas y procedimientos para capturar información de riesgos provenientes de denuncias o sugerencias.",doc:"PR",dn:"Procedimiento de captura de información de riesgos externos e internos"},
+  ]},
+  {code:"2.3",name:"Evaluación de riesgos",items:[
+    {id:"VAR-012",t:"Existen políticas para que cada riesgo identificado tenga documentados y valorados los controles existentes.",doc:"P/MR",dn:"Política de valoración de controles existentes (Matriz VAR)"},
+    {id:"VAR-013",t:"Existen políticas para documentar impacto, probabilidad, gravedad y tolerancia de cada riesgo.",doc:"P/MR",dn:"Política de valoración de riesgo inherente y residual (Matriz VAR)"},
+    {id:"VAR-014",t:"Existen políticas y procedimientos para evaluar anualmente el potencial de fraude en la administración.",doc:"P/PR",dn:"Política y procedimiento de evaluación anual del potencial de fraude"},
+  ]},
+  {code:"2.4",name:"Respuesta a los riesgos",items:[
+    {id:"VAR-015",t:"Existen políticas para realizar análisis costo/beneficio al seleccionar opciones de mitigación de riesgos.",doc:"P",dn:"Política de análisis costo/beneficio para mitigación de riesgos"},
+    {id:"VAR-016",t:"Existen políticas para formalizar acciones de mitigación en planes de acción con tiempos y responsables.",doc:"P/PL",dn:"Política + Planes de mitigación de riesgos por área"},
+    {id:"VAR-017",t:"Se ha designado formalmente el responsable de aprobar recursos para los planes de acción.",doc:"DES",dn:"Designación formal del responsable de aprobar recursos para planes de acción"},
+    {id:"VAR-018",t:"Existen políticas de rendición de cuentas semestral sobre los resultados de la aplicación de la VAR.",doc:"P/INF",dn:"Política de rendición de cuentas + Informes semestrales VAR"},
+    {id:"VAR-019",t:"Existen políticas y procedimientos para actualización periódica de riesgos vigentes y nuevos riesgos.",doc:"P/PR",dn:"Política y procedimiento de actualización periódica de la VAR"},
+  ]},
+  {code:"2.5",name:"Implementación de la Metodología de Riesgos",items:[
+    {id:"VAR-020",t:"La Institución ha elaborado una Matriz de Riesgos Institucional como instrumento maestro de la VAR.",doc:"MR",dn:"Matriz de Riesgos Institucional (instrumento maestro)"},
+    {id:"VAR-021",t:"Los Directores han elaborado matrices de riesgo de sus áreas vinculadas a los objetivos del POA.",doc:"MR",dn:"Matrices de riesgo por área vinculadas a objetivos del POA (15 matrices)"},
+    {id:"VAR-022",t:"Se ha designado formalmente el responsable del levantamiento anual de procesos por área.",doc:"DES",dn:"Designación formal del responsable del levantamiento anual de procesos"},
+    {id:"VAR-023",t:"Los Directores han elaborado matrices de riesgo vinculadas a los procesos y procedimientos documentados.",doc:"MR",dn:"Matrices de riesgo por área vinculadas a procesos documentados"},
+    {id:"VAR-024",t:"Se ha designado formalmente el responsable de la revisión trimestral de matrices de riesgo.",doc:"DES",dn:"Designación formal del responsable de revisión trimestral de matrices"},
+    {id:"VAR-025",t:"Se ha designado formalmente el responsable del informe anual de resultados de la VAR al Titular.",doc:"INF",dn:"Informe anual de resultados de implementación de la VAR"},
+  ]},
+],
+adc:[
+  {code:"3.1",name:"Desarrollo de actividades de control",items:[
+    {id:"ADC-001",t:"Existe política de limitación de acceso a recursos y archivos a los responsables de su custodia.",doc:"P/PR",dn:"Política y procedimiento de control de acceso a recursos y archivos"},
+    {id:"ADC-002",t:"Existen políticas y procedimientos para conciliar periódicamente activos con los registros contables.",doc:"P/PR",dn:"Política y procedimiento de conciliación periódica de activos vs. registros"},
+    {id:"ADC-003",t:"Existe política para la revisión periódica del cumplimiento de reglamentos, políticas y procedimientos.",doc:"P/PR",dn:"Política y procedimiento de revisión periódica del cumplimiento normativo"},
+    {id:"ADC-004",t:"Existe política de actualización continua de nuevas normas legales y procedimiento para cumplirla.",doc:"P/PR",dn:"Política y procedimiento de actualización continua de normas legales"},
+    {id:"ADC-005",t:"Se ha designado formalmente el responsable de las políticas de preservación del medio ambiente.",doc:"DES",dn:"Designación formal del responsable de políticas ambientales"},
+    {id:"ADC-006",t:"Existen políticas y procedimientos sobre el cuidado del medio ambiente con plan periódico.",doc:"P/PL",dn:"Política ambiental + Plan periódico de cuidado del medio ambiente"},
+    {id:"ADC-007",t:"La Entidad ha elaborado el Plan para la protección del medio ambiente establecido en la política.",doc:"PL",dn:"Plan de protección del medio ambiente"},
+  ]},
+  {code:"3.2",name:"Actividades de control de sistemas de información",items:[
+    {id:"ADC-008",t:"El MOF contempla una unidad encargada de la administración de TI y sus responsabilidades.",doc:"MAN",dn:"Manual de Organización y Funciones con unidad TI definida"},
+    {id:"ADC-009",t:"Existen políticas y procedimientos que rigen el diseño, operación y mantenimiento de aplicativos TI.",doc:"P/PR",dn:"Política y procedimiento de diseño, operación y mantenimiento de aplicativos TI"},
+    {id:"ADC-010",t:"Existen políticas para que el Titular, TI y Comité de Riesgos participen en proyectos de inversión TI.",doc:"P/PR",dn:"Política y procedimiento de gobernanza de proyectos TI"},
+    {id:"ADC-011",t:"Existen políticas y procedimientos para la adquisición, desarrollo e implementación de sistemas complementarios.",doc:"P/PR",dn:"Política y procedimiento de adquisición y desarrollo de sistemas complementarios"},
+    {id:"ADC-012",t:"Existen políticas y procedimientos para la adquisición, desarrollo y mantenimiento de aplicaciones.",doc:"P/PR",dn:"Política y procedimiento de desarrollo y mantenimiento de aplicaciones"},
+    {id:"ADC-013",t:"Existe política de revisión periódica de privilegios y controles de acceso a aplicaciones y bases de datos.",doc:"P/PR",dn:"Política y procedimiento de gestión de accesos y privilegios en TI"},
+    {id:"ADC-014",t:"Existe política de restricción de acceso no autorizado a documentos, registros y activos.",doc:"P/PR",dn:"Política y procedimiento de restricción de acceso no autorizado"},
+    {id:"ADC-015",t:"Existe política de elaboración de plan periódico de seguridad física y tecnológica de activos TI.",doc:"P",dn:"Política de elaboración de plan de seguridad física y tecnológica TI"},
+    {id:"ADC-016",t:"La Entidad ha elaborado el Plan de seguridad física y tecnológica de activos TI.",doc:"PL",dn:"Plan de seguridad física y tecnológica de activos TI"},
+    {id:"ADC-017",t:"Existe política de respaldo diario de información electrónica crítica fuera de instalaciones.",doc:"P/PR",dn:"Política y procedimiento de respaldo diario de información crítica"},
+    {id:"ADC-018",t:"La Entidad ha implementado sistemas para monitorear y responder a incidentes de intrusión maliciosa.",doc:"PL",dn:"Plan de respuesta a incidentes de seguridad informática"},
+  ]},
+  {code:"3.3",name:"Establecimiento de políticas y procedimientos",items:[
+    {id:"ADC-019",t:"La Entidad dispone de manuales donde se explican procesos, actividades de control y segregación de funciones.",doc:"PR/MAN",dn:"Manuales de procedimientos con actividades de control y segregación de funciones"},
+    {id:"ADC-020",t:"Los manuales tienen claramente identificadas las Actividades de Control por proceso.",doc:"PR/MAN",dn:"Manuales de procedimientos con Actividades de Control identificadas"},
+    {id:"ADC-021",t:"Existen políticas y procedimientos para comunicar actualizaciones a directores y colaboradores con constancia.",doc:"P/PR",dn:"Política y procedimiento de comunicación de actualizaciones normativas"},
+    {id:"ADC-022",t:"Existen políticas y procedimientos que rijan las inducciones, capacitaciones y actualizaciones periódicas.",doc:"P/PR",dn:"Política y procedimiento de inducciones y capacitaciones periódicas"},
+    {id:"ADC-023",t:"Las políticas y procedimientos muestran apropiada segregación de funciones en todos los procesos.",doc:"PR/MAN",dn:"Manuales y procedimientos con segregación de funciones por proceso"},
+    {id:"ADC-024",t:"Existe política de implementación de indicadores de gestión para medir el desempeño institucional.",doc:"P",dn:"Política de implementación de indicadores de gestión institucional"},
+    {id:"ADC-025",t:"Existe política de preparación de informes periódicos de desempeño por unidad, basados en indicadores.",doc:"P/PR",dn:"Política y procedimiento de informes periódicos de desempeño por unidad"},
+  ]},
+  {code:"3.4",name:"Políticas y procedimientos para cumplimiento (Normas ADC 001–007)",items:[
+    {id:"ADC-026",t:"La Institución ha documentado políticas y procedimientos de Control de inventarios (Norma ADC-001).",doc:"NC",dn:"Norma/Procedimiento de Control de Inventarios (ADC-001) — Familia 3C"},
+    {id:"ADC-027",t:"La Institución ha documentado políticas y procedimientos de Administración de muebles e inmuebles (Norma ADC-002).",doc:"NC",dn:"Norma/Procedimiento de Administración de Muebles e Inmuebles (ADC-002) — Familia 3A"},
+    {id:"ADC-028",t:"La Institución ha documentado políticas y procedimientos de Gestión de tesorería (Norma ADC-003).",doc:"NC",dn:"Norma/Procedimiento de Gestión de Tesorería (ADC-003) — Familia 3C"},
+    {id:"ADC-029",t:"La Institución ha documentado políticas y procedimientos de Cuentas por pagar (Norma ADC-004).",doc:"NC",dn:"Norma/Procedimiento de Cuentas por Pagar (ADC-004) — Familia 3C"},
+    {id:"ADC-030",t:"La Institución ha documentado políticas y procedimientos de Administración de RRHH (Norma ADC-005).",doc:"NC",dn:"Norma/Procedimiento de Administración de Recursos Humanos (ADC-005) — Familia 3A"},
+    {id:"ADC-031",t:"La Institución ha documentado políticas y procedimientos del Ciclo presupuestario (Norma ADC-006).",doc:"NC",dn:"Norma/Procedimiento del Ciclo Presupuestario (ADC-006) — Familia 3C"},
+    {id:"ADC-032",t:"La Institución ha documentado políticas y procedimientos de Compras y Contrataciones (Norma ADC-007).",doc:"NC",dn:"Norma/Procedimiento de Compras y Contrataciones (ADC-007) — Familia 3C"},
+  ]},
+],
+iyc:[
+  {code:"4.1",name:"Actividades de control de información",items:[
+    {id:"IYC-001",t:"Se ha asignado la responsabilidad de administrar la información institucional (financiera, gestión, transparencia).",doc:"DES",dn:"Designación formal del responsable del manejo de información institucional"},
+    {id:"IYC-002",t:"En el procedimiento de inducción general se incluyen las políticas de información y comunicación.",doc:"PR",dn:"Procedimiento de inducción general con módulo de información y comunicación"},
+    {id:"IYC-003",t:"Existen políticas y procedimientos para el acceso, custodia, seguridad y conservación del archivo institucional.",doc:"P/PR",dn:"Política y procedimiento del sistema de archivo institucional"},
+    {id:"IYC-004",t:"La Institución ha elaborado un plan de informes con objetivos, frecuencia, responsables y destinatarios.",doc:"PL",dn:"Plan de informes institucional"},
+    {id:"IYC-005",t:"Existen políticas para encuestas de satisfacción de usuarios sobre los sistemas de información.",doc:"P",dn:"Política de encuestas de satisfacción de usuarios sobre sistemas de información"},
+    {id:"IYC-006",t:"Se ha asignado formalmente la unidad responsable de la administración y control del archivo institucional.",doc:"DES",dn:"Designación formal de la unidad responsable del archivo institucional"},
+    {id:"IYC-007",t:"Existen políticas para que los empleados conozcan sus responsabilidades en la gestión de la información.",doc:"P",dn:"Política de responsabilidades del personal en la gestión de información"},
+  ]},
+  {code:"4.2",name:"Comunicación interna",items:[
+    {id:"IYC-008",t:"Se ha asignado formalmente a una unidad la responsabilidad de planificación y monitoreo de comunicación interna.",doc:"DES",dn:"Designación formal en MOF de la unidad responsable de comunicación interna"},
+    {id:"IYC-009",t:"Se ha definido un Plan de Comunicación Interna con estándares, responsabilidades y métodos.",doc:"PL",dn:"Plan de Comunicación Interna Institucional"},
+    {id:"IYC-010",t:"Se ha definido que cada modificación en políticas y procedimientos sea divulgada a todas las áreas.",doc:"P/PR",dn:"Política y procedimiento de divulgación de cambios normativos a todas las áreas"},
+    {id:"IYC-011",t:"Existen políticas para la emisión de informes periódicos sobre avances de la Planificación Estratégica.",doc:"P",dn:"Política de informes periódicos sobre avances de la Planificación Estratégica"},
+    {id:"IYC-012",t:"Existen políticas para la emisión de informes periódicos sobre logros y limitaciones de los POA.",doc:"P",dn:"Política de informes periódicos sobre resultados de los POA"},
+    {id:"IYC-013",t:"Existen políticas y procedimientos para que el personal comunique novedades sobre el funcionamiento de controles.",doc:"P/PR",dn:"Política y procedimiento de reporte de novedades sobre controles internos"},
+    {id:"IYC-014",t:"Existen políticas y procedimientos para que los empleados comuniquen situaciones impropias con protección de identidad.",doc:"P/PR",dn:"Política y procedimiento de reporte ético con protección al denunciante"},
+  ]},
+  {code:"4.3",name:"Comunicación externa y transparencia",items:[
+    {id:"IYC-015",t:"La Entidad dispone de un Departamento de Libre Acceso a la Información Pública (OAI).",doc:"DES",dn:"Acto de creación/designación de la Oficina de Acceso a la Información (OAI)"},
+    {id:"IYC-016",t:"La Entidad ha designado formalmente a un Responsable de Acceso a la Información (RAI).",doc:"DES",dn:"Acto de designación formal del RAI"},
+    {id:"IYC-017",t:"Existen políticas y procedimientos para cumplimiento de la Ley 200-04 y Reglamento 130-05.",doc:"P/PR",dn:"Política y procedimiento de cumplimiento de la Ley 200-04 y Reglamento 130-05"},
+    {id:"IYC-018",t:"Existen políticas y procedimientos para encuestas de satisfacción ciudadana en la OAI.",doc:"PR",dn:"Procedimiento de encuestas de satisfacción ciudadana en la OAI"},
+    {id:"IYC-019",t:"La Entidad dispone de un Portal de Transparencia conforme con la Ley 200-04 y su reglamento.",doc:"PL",dn:"Portal de Transparencia activo conforme con la Ley 200-04"},
+    {id:"IYC-020",t:"Existen políticas y procedimientos para la actualización continua del Portal de Transparencia.",doc:"P/PR",dn:"Política y procedimiento de actualización continua del Portal de Transparencia"},
+    {id:"IYC-021",t:"Se ha definido un Plan de Comunicación Externa con estándares, responsabilidades y métodos.",doc:"PL",dn:"Plan de Comunicación Externa Institucional"},
+    {id:"IYC-022",t:"Se ha designado formalmente a un vocero oficial de la Entidad para la comunicación externa.",doc:"DES",dn:"Designación formal del vocero oficial de la ETED"},
+  ]},
+],
+mye:[
+  {code:"5.1",name:"Supervisión permanente de los controles",items:[
+    {id:"MYE-001",t:"Los manuales de procedimientos establecen actividades de control que permiten verificar su efectividad.",doc:"PR/MAN",dn:"Manuales de procedimientos con actividades de supervisión incorporadas"},
+    {id:"MYE-002",t:"Existen políticas y procedimientos de supervisión practicada por colaboradores diferentes a los ejecutores.",doc:"P/PR",dn:"Política y procedimiento de supervisión independiente de los controles"},
+    {id:"MYE-003",t:"Los procedimientos establecen generación de documentos de evidencia formal de la supervisión.",doc:"PR",dn:"Procedimientos con generación de evidencias formales de supervisión"},
+    {id:"MYE-004",t:"Existen políticas y procedimientos para verificar la calidad de la supervisión en los procesos.",doc:"P/PR",dn:"Política y procedimiento de verificación de la calidad de la supervisión"},
+    {id:"MYE-005",t:"Existen políticas y procedimientos de autoevaluación periódica de controles por los ejecutores.",doc:"P/PR",dn:"Política y procedimiento de autoevaluación de controles (FOR-CON-001)"},
+    {id:"MYE-006",t:"Existen políticas y procedimientos para la evaluación y certificación periódica de controles por la administración.",doc:"P/PR",dn:"Política y procedimiento de evaluación y certificación de controles por la administración"},
+  ]},
+  {code:"5.2",name:"Informes y recomendaciones",items:[
+    {id:"MYE-007",t:"Existen políticas y procedimientos para elaborar informes sobre errores en la supervisión y tomar acciones correctivas.",doc:"P/PR",dn:"Política y procedimiento de informes de errores de supervisión y acciones correctivas"},
+    {id:"MYE-008",t:"Existen políticas y procedimientos para tomar acciones correctivas oportunas ante irregularidades detectadas.",doc:"P/PR",dn:"Política y procedimiento de acciones correctivas ante irregularidades"},
+    {id:"MYE-009",t:"Existen políticas y procedimientos para que las evaluaciones generen informes con observaciones y recomendaciones.",doc:"PR/INF",dn:"Procedimiento + Informes de evaluación con observaciones, causas y recomendaciones"},
+    {id:"MYE-010",t:"Existen políticas para integrar informes de Auditoría en planes de acción con responsables y cronograma.",doc:"P/PR",dn:"Política y procedimiento de integración de informes de auditoría en planes de acción"},
+    {id:"MYE-011",t:"Existen políticas para que el Titular prepare informes anuales declarando la existencia y efectividad del SCI.",doc:"INF",dn:"Informe anual del Titular declarando la existencia y efectividad del SCI"},
+    {id:"MYE-012",t:"Existen políticas y procedimientos de seguimiento de la administración a planes de acción de auditorías.",doc:"P/PR",dn:"Política y procedimiento de seguimiento a planes de acción de auditorías"},
+    {id:"MYE-013",t:"Existen políticas y procedimientos para preparar informes periódicos de seguimiento con conclusiones y pasos siguientes.",doc:"PR/INF",dn:"Procedimiento + Informes periódicos de seguimiento con conclusiones y pasos siguientes"},
+  ]},
+],
+};
+
+
+// ─── GITHUB CONFIG ───────────────────────────────────────────────────────────
+// Estos valores se configuran la primera vez desde el panel de ajustes
+const GH_CONFIG_KEY = 'nobaci_gh_config';
+
+function getConfig() {
+  try { return JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || 'null'); } catch(e) { return null; }
+}
+function saveConfig(cfg) {
+  localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+}
+
+// ─── ESTADO ──────────────────────────────────────────────────────────────────
+function loadState(){
+  try { return JSON.parse(localStorage.getItem('nobaci_eted_2026') || '{}'); } catch(e) { return {}; }
+}
+function saveState(s){
+  try { localStorage.setItem('nobaci_eted_2026', JSON.stringify(s)); } catch(e) {}
+  syncToGitHub(s);
+}
+
+// ─── SYNC CON GITHUB ─────────────────────────────────────────────────────────
+let syncTimer = null;
+function syncToGitHub(state) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => pushToGitHub(state), 2000);
+}
+
+async function pushToGitHub(state) {
+  const cfg = getConfig();
+  if (!cfg || !cfg.token || !cfg.repo || !cfg.user) return;
+
+  setSyncStatus('syncing');
+  try {
+    const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/data.json`;
+    
+    // Get current SHA
+    const getRes = await fetch(url, {
+      headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    const current = await getRes.json();
+    
+    // Build new content
+    const newData = {
+      meta: { version: '1.0', ultima_actualizacion: new Date().toISOString().split('T')[0], total: 125 },
+      requerimientos: state
+    };
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(newData, null, 2))));
+    
+    // Push update
+    const putRes = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Actualización NOBACI ' + new Date().toLocaleString('es-DO'), content, sha: current.sha })
+    });
+    
+    if (putRes.ok) { setSyncStatus('ok'); toast('Guardado en la nube ✓'); }
+    else { setSyncStatus('error'); toast('Error al guardar en la nube'); }
+  } catch(e) {
+    setSyncStatus('error');
+    console.error('GitHub sync error:', e);
+  }
+}
+
+async function pullFromGitHub() {
+  const cfg = getConfig();
+  if (!cfg || !cfg.token || !cfg.repo || !cfg.user) return false;
+
+  try {
+    const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/data.json`;
+    const res = await fetch(url, {
+      headers: { 'Authorization': `token ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    const decoded = JSON.parse(decodeURIComponent(escape(atob(data.content))));
+    if (decoded.requerimientos) {
+      STATE = decoded.requerimientos;
+      localStorage.setItem('nobaci_eted_2026', JSON.stringify(STATE));
+      return true;
+    }
+  } catch(e) { console.error('Pull error:', e); }
+  return false;
+}
+
+function setSyncStatus(s) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = { ok: ['#27500A', '✓ Sincronizado'], syncing: ['#633806', '⟳ Guardando...'], error: ['#A32D2D', '✗ Error de sync'], offline: ['#5F5E5A', '○ Solo local'] };
+  const [c, t] = map[s] || map.offline;
+  el.style.color = c;
+  el.textContent = t;
+}
+
+// ─── PANEL DE CONFIGURACIÓN ──────────────────────────────────────────────────
+function showConfig() {
+  const cfg = getConfig() || {};
+  document.getElementById('cfg-user').value = cfg.user || '';
+  document.getElementById('cfg-repo').value = cfg.repo || 'nobaci-eted';
+  document.getElementById('cfg-token').value = cfg.token || '';
+  document.getElementById('config-modal').style.display = 'flex';
+}
+
+function closeConfig() {
+  document.getElementById('config-modal').style.display = 'none';
+}
+
+async function saveConfigAndSync() {
+  const user = document.getElementById('cfg-user').value.trim();
+  const repo = document.getElementById('cfg-repo').value.trim();
+  const token = document.getElementById('cfg-token').value.trim();
+  if (!user || !repo || !token) { alert('Completa todos los campos.'); return; }
+  
+  saveConfig({ user, repo, token });
+  closeConfig();
+  toast('Configuración guardada. Sincronizando...');
+  
+  const ok = await pullFromGitHub();
+  if (ok) {
+    toast('Datos cargados desde la nube ✓');
+    rebuildAll();
+  } else {
+    toast('Conectado. Los cambios se guardarán automáticamente.');
+  }
+  setSyncStatus('ok');
+}
+
+function rebuildAll() {
+  updateResumen();
+  updateSidebarCounts();
+  COMPS.forEach(c => {
+    const el = document.getElementById('panel-' + c.k);
+    delete el.dataset.built;
+    el.innerHTML = '';
+  });
+  const active = document.querySelector('.panel.active');
+  if (active && active.id !== 'panel-res') {
+    const key = active.id.replace('panel-', '');
+    buildComp(key);
+  }
+}
+
+let STATE=loadState();
+
+function getOrInit(id){if(!STATE[id])STATE[id]={s:'Pendiente',a:''};return STATE[id];}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const C_ST={Cumplido:{bg:'#EAF3DE',c:'#27500A'},
+  'En proceso':{bg:'#FAEEDA',c:'#633806'},
+  Pendiente:{bg:'#F2F2F2',c:'#5F5E5A'},
+  'No aplica':{bg:'#E6F1FB',c:'#0C447C'}};
+
+function sbadge(s){const d=C_ST[s]||C_ST.Pendiente;return `<span class="sbadge" style="background:${d.bg};color:${d.c}">${s}</span>`;}
+function dtag(tp){const d=DTYPES[tp]||{bg:'#F2F2F2',c:'#444'};return `<span class="dtag" style="background:${d.bg};color:${d.c}">${tp}</span>`;}
+function areaOpts(sel){return `<option value="">Sin asignar</option>`+AREAS.map(a=>`<option${a===sel?' selected':''}>${a}</option>`).join('');}
+function stOpts(sel){return ST.map(s=>`<option${s===sel?' selected':''}>${s}</option>`).join('');}
+
+function compStats(key){
+  const allIds=DATA[key].flatMap(s=>s.items.map(i=>i.id));
+  let ok=0,ip=0,nd=0,na=0;
+  allIds.forEach(id=>{
+    const st=getOrInit(id).s;
+    if(st==='Cumplido')ok++;
+    else if(st==='En proceso')ip++;
+    else if(st==='No aplica')na++;
+    else nd++;
+  });
+  return{ok,ip,nd,na,t:allIds.length};
+}
+
+function globalStats(){
+  let ok=0,ip=0,nd=0,na=0,total=0;
+  COMPS.forEach(c=>{const cs=compStats(c.k);ok+=cs.ok;ip+=cs.ip;nd+=cs.nd;na+=cs.na;total+=cs.t;});
+  return{ok,ip,nd,na,total,pct:Math.round(ok/total*100)};
+}
+
+// ─── NAVEGACIÓN ──────────────────────────────────────────────────────────────
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  else{const b=document.querySelector(`[data-panel="${id}"]`);if(b)b.classList.add('active');}
+  if(id==='res')updateResumen();
+  else if(!document.getElementById('panel-'+id).dataset.built)buildComp(id);
+}
+
+// ─── RESUMEN ─────────────────────────────────────────────────────────────────
+function updateResumen(){
+  const g=globalStats();
+  document.getElementById('res-metrics').innerHTML=`
+    <div class="mc"><div class="mv">125</div><div class="ml">Total</div></div>
+    <div class="mc"><div class="mv" style="color:var(--ok-tx)">${g.ok}</div><div class="ml">Cumplidos</div></div>
+    <div class="mc"><div class="mv" style="color:var(--ip-tx)">${g.ip}</div><div class="ml">En proceso</div></div>
+    <div class="mc"><div class="mv" style="color:var(--nd-tx)">${g.nd}</div><div class="ml">Pendientes</div></div>
+    <div class="mc"><div class="mv" style="color:var(--na-tx)">${g.na}</div><div class="ml">No aplica</div></div>
+    <div class="mc"><div class="mv">${g.pct}%</div><div class="ml">Avance</div></div>`;
+  document.getElementById('res-pct').textContent=g.pct+'%';
+  document.getElementById('res-pbar').style.width=g.pct+'%';
+  document.getElementById('res-cards').innerHTML=COMPS.map(comp=>{
+    const cs=compStats(comp.k);
+    const pct=Math.round(cs.ok/cs.t*100);
+    const wo=Math.round(cs.ok/cs.t*100),wi=Math.round(cs.ip/cs.t*100),wn=Math.round(cs.na/cs.t*100);
+    return `<div class="cc" style="border-left-color:${comp.c}" onclick="showPanel('${comp.k}',document.querySelector('[data-panel=${comp.k}]'))">
+      <div class="cc-name">${comp.n}</div>
+      <div class="cc-sub">${comp.k.toUpperCase()} · ${cs.t} reqs.</div>
+      <div class="cc-pseg">
+        <div class="cc-seg" style="width:${wo}%;background:#3B6D11"></div>
+        <div class="cc-seg" style="width:${wi}%;background:#854F0B"></div>
+        <div class="cc-seg" style="width:${wn}%;background:#185FA5"></div>
+        <div class="cc-seg" style="flex:1;background:#D3D1C7"></div>
+      </div>
+      <div class="cc-foot">
+        <span style="color:var(--ok-tx);font-weight:600">${pct}%</span>
+        <span style="color:var(--text3)">${cs.nd} pendientes</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── COMPONENTES ─────────────────────────────────────────────────────────────
+function buildComp(key){
+  const comp=COMPS.find(c=>c.k===key);
+  const el=document.getElementById('panel-'+key);
+  el.dataset.built='1';
+
+  let html=`<div class="page-header">
+    <div>
+      <div class="page-title">${comp.n}</div>
+      <div class="page-sub">${comp.k.toUpperCase()} · ${comp.total} requerimientos NOBACI</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="exportComp('${key}')">&#8595; Exportar CSV</button>
+    </div>
+  </div>
+  <div class="filters">
+    <select id="fst-${key}" onchange="applyFilter('${key}')">
+      <option value="">Todos los estados</option>${ST.map(s=>`<option>${s}</option>`).join('')}
+    </select>
+    <select id="fdt-${key}" onchange="applyFilter('${key}')">
+      <option value="">Todos los tipos de doc.</option>
+      ${[...new Set(DATA[key].flatMap(s=>s.items.map(i=>i.doc)))].sort().map(d=>`<option>${d}</option>`).join('')}
+    </select>
+    <select id="far-${key}" onchange="applyFilter('${key}')">
+      <option value="">Todas las áreas</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}
+    </select>
+    <input id="fq-${key}" type="text" placeholder="Buscar código o texto..." oninput="applyFilter('${key}')">
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-head">
+      <span>Código</span><span>Requerimiento</span><span>Documento requerido</span><span>Estado</span><span>Área responsable</span>
+    </div>
+    <div id="list-${key}">`;
+
+  DATA[key].forEach(sub=>{
+    html+=`<div class="sub-hdr" onclick="toggleSub(this)">
+      <span class="sub-code" style="color:${comp.c}">${sub.code}</span>
+      <span style="margin-left:4px">${sub.name}</span>
+      <span class="sub-cnt">${sub.items.length} reqs.</span>
+      <span class="sub-tog">&#9660;</span>
+    </div><div class="sub-body">`;
+    sub.items.forEach(r=>{
+      const st=getOrInit(r.id).s;
+      const ar=getOrInit(r.id).a;
+      html+=`<div class="row" data-id="${r.id}" data-txt="${r.t.toLowerCase()}" data-doc="${r.doc}" data-ar="${ar}">
+        <div class="cell rcode">${r.id}</div>
+        <div class="cell">${r.t}</div>
+        <div class="cell">${dtag(r.doc)}<span class="dname">${r.dn}</span></div>
+        <div class="cell">
+          <select class="ssel" onchange="upSt('${r.id}','${key}',this.value)">${stOpts(st)}</select>
+          ${sbadge(st)}
+        </div>
+        <div class="cell">
+          <select class="asel" onchange="upAr('${r.id}',this.value)">${areaOpts(ar)}</select>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`</div></div>`;
+  el.innerHTML=html;
+}
+
+// ─── INTERACCIONES ───────────────────────────────────────────────────────────
+function toggleSub(el){
+  const body=el.nextElementSibling;
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  el.querySelector('.sub-tog').classList.toggle('closed',open);
+}
+
+function upSt(id,key,val){
+  getOrInit(id).s=val;
+  saveState(STATE);
+  const row=document.querySelector(`[data-id="${id}"]`);
+  if(row){
+    const cells=row.querySelectorAll('.cell');
+    const stCell=cells[3];
+    const sel=stCell.querySelector('.ssel');
+    stCell.innerHTML='';
+    stCell.appendChild(sel);
+    stCell.insertAdjacentHTML('beforeend',sbadge(val));
+    sel.value=val;
+  }
+  updateSidebarCounts();
+  toast('Guardado');
+}
+
+function upAr(id,val){
+  getOrInit(id).a=val;
+  const row=document.querySelector(`[data-id="${id}"]`);
+  if(row)row.dataset.ar=val;
+  saveState(STATE);
+}
+
+function applyFilter(key){
+  const fst=document.getElementById('fst-'+key)?.value||'';
+  const fdt=document.getElementById('fdt-'+key)?.value||'';
+  const far=document.getElementById('far-'+key)?.value||'';
+  const fq=(document.getElementById('fq-'+key)?.value||'').toLowerCase();
+  let vis=0;
+  document.querySelectorAll(`#list-${key} .row`).forEach(el=>{
+    const id=el.dataset.id,txt=el.dataset.txt,doc=el.dataset.doc,ar=STATE[id]?.a||'';
+    const st=STATE[id]?.s||'Pendiente';
+    const ok=(!fst||st===fst)&&(!fdt||doc===fdt)&&(!far||ar===far)&&(!fq||id.toLowerCase().includes(fq)||txt.includes(fq));
+    el.classList.toggle('hidden',!ok);
+    if(ok)vis++;
+  });
+}
+
+function updateSidebarCounts(){
+  COMPS.forEach(c=>{
+    const cs=compStats(c.k);
+    const btn=document.querySelector(`[data-panel="${c.k}"] .cnt`);
+    if(btn)btn.textContent=cs.ok+'/'+cs.t;
+  });
+  if(document.getElementById('panel-res').classList.contains('active'))updateResumen();
+}
+
+// ─── EXPORT ──────────────────────────────────────────────────────────────────
+function exportComp(key){
+  const comp=COMPS.find(c=>c.k===key);
+  let csv='Código,Requerimiento,Componente,Subnorma,Tipo Doc.,Documento Requerido,Estado,Área Responsable\n';
+  DATA[key].forEach(sub=>sub.items.forEach(r=>{
+    const st=STATE[r.id]?.s||'Pendiente',ar=STATE[r.id]?.a||'';
+    csv+=`"${r.id}","${r.t.replace(/"/g,'""')}","${comp.n}","${sub.code} ${sub.name}","${r.doc}","${r.dn.replace(/"/g,'""')}","${st}","${ar}"\n`;
+  }));
+  dl(csv,`NOBACI_${key.toUpperCase()}_ETED.csv`);
+}
+
+function exportAll(){
+  let csv='Código,Requerimiento,Componente,Subnorma,Tipo Doc.,Documento Requerido,Estado,Área Responsable\n';
+  COMPS.forEach(comp=>{
+    DATA[comp.k].forEach(sub=>sub.items.forEach(r=>{
+      const st=STATE[r.id]?.s||'Pendiente',ar=STATE[r.id]?.a||'';
+      csv+=`"${r.id}","${r.t.replace(/"/g,'""')}","${comp.n}","${sub.code} ${sub.name}","${r.doc}","${r.dn.replace(/"/g,'""')}","${st}","${ar}"\n`;
+    }));
+  });
+  dl(csv,'NOBACI_ETED_2026_completo.csv');
+}
+
+function dl(csv,fname){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=fname;a.click();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+const cfg = getConfig();
+if (cfg && cfg.token) {
+  setSyncStatus('syncing');
+  pullFromGitHub().then(ok => {
+    if (ok) { rebuildAll(); setSyncStatus('ok'); }
+    else { setSyncStatus('error'); }
+  });
+} else {
+  setSyncStatus('offline');
+}
+updateResumen();
+updateSidebarCounts();
+</script>
+</body>
+</html>
